@@ -172,8 +172,8 @@
           <div class="card"><p class="lbl">Meta do plano no período</p><div class="val" data-com="meta">—</div><div class="sub"><span>Plano de metas da planilha</span></div></div>
           <div class="card"><p class="lbl">Cumprimento da meta</p><div class="val" data-com="pct">—</div><div class="sub"><span data-com="pct-txt">—</span></div></div>
         </div>
-        <div class="scroll so-gestor"><table class="tab"><thead><tr><th>Promotor</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao"></tbody></table></div>
-        <div class="scroll so-promotor" hidden><table class="tab"><thead><tr><th>Mês</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao-mes"></tbody></table></div>
+        <div class="scroll so-gestor"><table class="tab cards" data-cols="3"><thead><tr><th>Promotor</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao"></tbody></table></div>
+        <div class="scroll so-promotor" hidden><table class="tab cards" data-cols="3"><thead><tr><th>Mês</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao-mes"></tbody></table></div>
         <p class="note">Meses sem valor lançado na planilha de comissões ficam fora da soma. A comparação usa os mesmos meses de 2025.</p>
       </section>
 
@@ -197,18 +197,18 @@
 
       <section class="panel">
         <h2 class="h2">Todos os indicadores do período</h2>
-        <div class="scroll"><table class="tab"><thead><tr><th>Indicador</th><th>2026</th><th>2025</th><th>Variação</th></tr></thead><tbody id="t-metricas"></tbody></table></div>
+        <div class="scroll"><table class="tab cards" data-cols="3"><thead><tr><th>Indicador</th><th>2026</th><th>2025</th><th>Variação</th></tr></thead><tbody id="t-metricas"></tbody></table></div>
       </section>
 
       <section class="panel">
         <div class="ph"><h2 class="h2">Entradas e saídas brutas, mês a mês</h2><span class="small">Segue os filtros de empresa e promotor</span></div>
-        <div class="scroll"><table class="tab"><thead><tr><th>Mês</th><th>Entrada 2026</th><th>Saída 2026</th><th>Saldo 2026</th><th>Entrada 2025</th><th>Saída 2025</th><th>Saldo 2025</th></tr></thead><tbody id="t-mensal"></tbody></table></div>
+        <div class="scroll"><table class="tab cards" data-cols="ano"><thead><tr><th>Mês</th><th>Entrada 2026</th><th>Saída 2026</th><th>Saldo 2026</th><th>Entrada 2025</th><th>Saída 2025</th><th>Saldo 2025</th></tr></thead><tbody id="t-mensal"></tbody></table></div>
         <p class="note">Entrada bruta = R$ novos + R$ upgrades (diferença) + R$ TIMIPRO. Saída bruta = R$ downgrades (diferença) + R$ cancelamentos + R$ falta de pagamento. São os valores de "R$ TT. Geral" dos blocos ENTRADA e SAÍDA da planilha. O acumulado usa os mesmos meses nos dois anos.</p>
       </section>
 
       <section class="panel so-gestor">
         <h2 class="h2">Promotores: 2026 contra 2025</h2>
-        <div class="scroll"><table class="tab"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Entrada R$ 26</th><th>25</th><th>Saída R$ 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
+        <div class="scroll"><table class="tab cards" data-cols="pv"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Entrada R$ 26</th><th>25</th><th>Saída R$ 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
         <p class="note">Entrada bruta = R$ novos + R$ upgrades + R$ TIMIPRO. Saída bruta = R$ downgrades + R$ cancelamentos + R$ falta de pagamento. Saldo líquido = entrada − saída. Churn = (cancelamentos + falta de pagamento) ÷ clientes ativos no fim do período.</p>
       </section>
 
@@ -256,7 +256,7 @@
         </form>
         <label class="chk"><input type="checkbox" id="a-convite" checked> Enviar e-mail para a pessoa criar a senha</label>
         <p class="msg" id="a-msg" hidden></p>
-        <div class="scroll"><table class="tab users"><thead><tr><th>E-mail</th><th>Nome</th><th>Vê</th><th>Liberado em</th><th></th></tr></thead><tbody id="t-acessos"></tbody></table></div>
+        <div class="scroll"><table class="tab users cards" data-cols="2"><thead><tr><th>E-mail</th><th>Nome</th><th>Vê</th><th>Liberado em</th><th></th></tr></thead><tbody id="t-acessos"></tbody></table></div>
         <p class="note">O administrador (supervisor@dfimoveis.com.br) sempre tem acesso e não aparece nesta lista. Quem usa Gmail ou Google Workspace também pode entrar com o botão "Entrar com Google".</p>
       </div>
 
