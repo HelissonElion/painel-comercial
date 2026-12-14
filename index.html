@@ -148,10 +148,16 @@
       <p class="warn" id="aviso-parcial" hidden>2026 ainda não tem todos os meses deste período. A comparação usa os mesmos meses nos dois anos: <b data-t="per-meses">—</b>.</p>
       <p class="warn" id="aviso-sem26" hidden>Ainda não há dados de 2026 para este período. Os cartões mostram só 2025.</p>
 
+      <section class="kpis kpis3">
+        <div class="card"><p class="lbl">Entrada bruta (R$)</p><div class="val" data-kv="entrada_r">—</div><div class="sub"><span>2025: <span data-kv25="entrada_r">—</span></span></div><div class="sub"><span>Novos + upgrades + TIMIPRO</span></div><div class="delta" data-kd="entrada_r">—</div></div>
+        <div class="card"><p class="lbl">Saída bruta (R$)</p><div class="val" data-kv="saida_r">—</div><div class="sub"><span>2025: <span data-kv25="saida_r">—</span></span></div><div class="sub"><span>Downgrades + cancelamentos + falta</span></div><div class="delta" data-kd="saida_r">—</div></div>
+        <div class="card lead"><p class="lbl">Saldo líquido (R$)</p><div class="val" data-kv="saldo_r">—</div><div class="sub"><span>2025: <span data-kv25="saldo_r">—</span></span></div><div class="sub"><span>Entrada − saída</span></div><div class="delta" data-kd="saldo_r">—</div></div>
+      </section>
+
       <section class="kpis">
-        <div class="card lead"><p class="lbl">Saldo líquido (R$)</p><div class="val" data-kv="saldo_r">—</div><div class="sub"><span>2025: <span data-kv25="saldo_r">—</span></span></div><div class="delta" data-kd="saldo_r">—</div></div>
         <div class="card"><p class="lbl">Clientes novos</p><div class="val" data-kv="novos">—</div><div class="sub"><span>2025: <span data-kv25="novos">—</span></span> · <span>R$ <span data-kvs="r_novos">—</span></span></div><div class="delta" data-kd="novos">—</div></div>
         <div class="card"><p class="lbl">Upgrades</p><div class="val" data-kv="upg">—</div><div class="sub"><span>2025: <span data-kv25="upg">—</span></span> · <span>+R$ <span data-kvs="r_upg">—</span></span></div><div class="delta" data-kd="upg">—</div></div>
+        <div class="card"><p class="lbl">TIMIPRO</p><div class="val" data-kv="timipro">—</div><div class="sub"><span>2025: <span data-kv25="timipro">—</span></span> · <span>R$ <span data-kvs="r_timipro">—</span></span></div><div class="delta" data-kd="timipro">—</div></div>
         <div class="card"><p class="lbl">Downgrades</p><div class="val" data-kv="dwg">—</div><div class="sub"><span>2025: <span data-kv25="dwg">—</span></span> · <span>−R$ <span data-kvs="r_dwg">—</span></span></div><div class="delta" data-kd="dwg">—</div></div>
         <div class="card"><p class="lbl">Cancelamentos</p><div class="val" data-kv="canc">—</div><div class="sub"><span>2025: <span data-kv25="canc">—</span></span> · <span>R$ <span data-kvs="r_canc">—</span></span></div><div class="delta" data-kd="canc">—</div></div>
         <div class="card"><p class="lbl">Falta de pagamento</p><div class="val" data-kv="falta">—</div><div class="sub"><span>2025: <span data-kv25="falta">—</span></span> · <span>R$ <span data-kvs="r_falta">—</span></span></div><div class="delta" data-kd="falta">—</div></div>
@@ -176,7 +182,7 @@
           <div class="ph">
             <h2 class="h2">Mês a mês</h2>
             <select id="sel-met" class="sel" aria-label="Indicador dos gráficos">
-              <option value="saldo_r">Saldo líquido (R$)</option><option value="novos">Clientes novos</option><option value="r_novos">R$ novos</option><option value="upg">Upgrades</option><option value="r_upg">R$ upgrades</option><option value="dwg">Downgrades</option><option value="canc">Cancelamentos</option><option value="r_canc">R$ cancelamentos</option><option value="falta">Falta de pagamento</option><option value="r_falta">R$ falta de pagamento</option><option value="tt">Clientes ativos</option><option value="churn">Churn</option><option value="timipro">TIMIPRO</option><option value="comissao">Comissão (R$)</option>
+              <option value="entrada_r">Entrada bruta (R$)</option><option value="saida_r">Saída bruta (R$)</option><option value="saldo_r">Saldo líquido (R$)</option><option value="novos">Clientes novos</option><option value="r_novos">R$ novos</option><option value="upg">Upgrades</option><option value="r_upg">R$ upgrades</option><option value="dwg">Downgrades</option><option value="canc">Cancelamentos</option><option value="r_canc">R$ cancelamentos</option><option value="falta">Falta de pagamento</option><option value="r_falta">R$ falta de pagamento</option><option value="tt">Clientes ativos</option><option value="churn">Churn</option><option value="timipro">TIMIPRO</option><option value="comissao">Comissão (R$)</option>
             </select>
           </div>
           <div class="leg"><span><i class="sw" style="background:var(--s26)"></i>2026</span><span><i class="sw" style="background:var(--s25)"></i>2025</span><span><i class="sw" style="background:var(--band);height:10px"></i>Período selecionado</span></div>
@@ -194,10 +200,16 @@
         <div class="scroll"><table class="tab"><thead><tr><th>Indicador</th><th>2026</th><th>2025</th><th>Variação</th></tr></thead><tbody id="t-metricas"></tbody></table></div>
       </section>
 
+      <section class="panel">
+        <div class="ph"><h2 class="h2">Entradas e saídas brutas, mês a mês</h2><span class="small">Segue os filtros de empresa e promotor</span></div>
+        <div class="scroll"><table class="tab"><thead><tr><th>Mês</th><th>Entrada 2026</th><th>Saída 2026</th><th>Saldo 2026</th><th>Entrada 2025</th><th>Saída 2025</th><th>Saldo 2025</th></tr></thead><tbody id="t-mensal"></tbody></table></div>
+        <p class="note">Entrada bruta = R$ novos + R$ upgrades (diferença) + R$ TIMIPRO. Saída bruta = R$ downgrades (diferença) + R$ cancelamentos + R$ falta de pagamento. São os valores de "R$ TT. Geral" dos blocos ENTRADA e SAÍDA da planilha. O acumulado usa os mesmos meses nos dois anos.</p>
+      </section>
+
       <section class="panel so-gestor">
         <h2 class="h2">Promotores: 2026 contra 2025</h2>
-        <div class="scroll"><table class="tab"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
-        <p class="note">Saldo líquido = R$ novos + R$ upgrades + R$ TIMIPRO − R$ downgrades − R$ cancelamentos − R$ falta de pagamento. Churn = (cancelamentos + falta de pagamento) ÷ clientes ativos no fim do período.</p>
+        <div class="scroll"><table class="tab"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Entrada R$ 26</th><th>25</th><th>Saída R$ 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
+        <p class="note">Entrada bruta = R$ novos + R$ upgrades + R$ TIMIPRO. Saída bruta = R$ downgrades + R$ cancelamentos + R$ falta de pagamento. Saldo líquido = entrada − saída. Churn = (cancelamentos + falta de pagamento) ÷ clientes ativos no fim do período.</p>
       </section>
 
       <p class="warn" id="aviso-2025" hidden>Em 2025, de janeiro a junho, novos, upgrades, downgrades e TIMIPRO foram reconstruídos pelo histórico de planos do ADM (as abas mensais só existem a partir de julho). Os clientes ativos de 2025 são estimativa (margem de cerca de 5%).</p>
