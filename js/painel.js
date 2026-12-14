@@ -126,8 +126,16 @@ function calcComissao(d, p, per) {
   return {linhas, total};
 }
 
+/* Churn de um mês = (cancelamentos + falta) ÷ clientes ativos do mês.
+   Churn de um período = média dos churns mensais, só nos meses que têm clientes ativos. */
+const churnMes = (r) => { const tt = Number(r.tt) || 0; return tt > 0 ? ((Number(r.canc) || 0) + (Number(r.falta) || 0)) / tt * 100 : null; };
+function churnMedio(rows) {
+  const cs = rows.map(churnMes).filter((c) => c != null);
+  return cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : null;
+}
+
 function calcPeriodo(meses, per) {
-  const nomes = [['entrada_r','Entrada bruta (R$)'],['saida_r','Saída bruta (R$)'],['saldo_r','Saldo líquido (R$)'],['saldo','Saldo de contratos'],['novos','Clientes novos'],['r_novos','R$ novos'],['upg','Upgrades'],['r_upg','R$ upgrades (diferença)'],['timipro','TIMIPRO'],['r_timipro','R$ TIMIPRO'],['dwg','Downgrades'],['r_dwg','R$ downgrades (diferença)'],['canc','Cancelamentos'],['r_canc','R$ cancelamentos'],['falta','Falta de pagamento'],['r_falta','R$ falta de pagamento'],['tt','Clientes ativos (fim do período)'],['churn','Churn (%)']];
+  const nomes = [['entrada_r','Entrada bruta (R$)'],['saida_r','Saída bruta (R$)'],['saldo_r','Saldo líquido (R$)'],['saldo','Saldo de contratos'],['novos','Clientes novos'],['r_novos','R$ novos'],['upg','Upgrades'],['r_upg','R$ upgrades (diferença)'],['timipro','TIMIPRO'],['r_timipro','R$ TIMIPRO'],['dwg','Downgrades'],['r_dwg','R$ downgrades (diferença)'],['canc','Cancelamentos'],['r_canc','R$ cancelamentos'],['falta','Falta de pagamento'],['r_falta','R$ falta de pagamento'],['tt','Clientes ativos (fim do período)'],['churn','Churn médio mensal (%)']];
   const val = (ano, f) => {
     if (ano === 2026 && !per.tem26) return null;
     const rows = meses.filter((r) => r.ano === ano && per.usa.includes(r.mes));
@@ -135,7 +143,7 @@ function calcPeriodo(meses, per) {
     const soma = (c) => rows.reduce((s, r) => s + (Number(r[c]) || 0), 0);
     const ultimo = rows.reduce((a, r) => (r.mes > a.mes ? r : a));
     if (f === 'tt') return ultimo.tt || null;
-    if (f === 'churn') return ultimo.tt ? (soma('canc') + soma('falta')) / ultimo.tt * 100 : null;
+    if (f === 'churn') return churnMedio(rows);
     return soma(f);
   };
   return nomes.map(([metrica, nome]) => {
@@ -163,6 +171,8 @@ function calcPromotores(l25, l26, p, per) {
       const o = por.get(r.pv), s = ano === 2026 ? '_26' : '_25';
       for (const f of F) o[f + s] = (o[f + s] || 0) + (Number(r[f]) || 0);
       if (o['ttm' + s] == null || r.mes >= o['ttm' + s]) { o['ttm' + s] = r.mes; o['tt' + s] = Number(r.tt) || 0; }
+      const ch = churnMes(r);
+      if (ch != null) { o['chs' + s] = (o['chs' + s] || 0) + ch; o['chn' + s] = (o['chn' + s] || 0) + 1; }
     }
   }
   const out = [...por.values()].map((o) => {
@@ -172,9 +182,9 @@ function calcPromotores(l25, l26, p, per) {
       o['entrada_r' + s] = r2(entradaBruta(o, s));
       o['saida_r' + s] = r2(saidaBruta(o, s));
       o['saldo_r' + s] = r2(o['entrada_r' + s] - o['saida_r' + s]);
-      o['churn' + s] = o['tt' + s] ? Math.round((o['canc' + s] + o['falta' + s]) / o['tt' + s] * 10000) / 100 : null;
+      o['churn' + s] = o['chn' + s] ? r2(o['chs' + s] / o['chn' + s]) : null;
       for (const f of ['r_novos','r_upg','r_timipro','r_dwg','r_canc','r_falta']) o[f + s] = Math.round(o[f + s]);
-      delete o['ttm' + s];
+      delete o['ttm' + s]; delete o['chs' + s]; delete o['chn' + s];
     }
     return o;
   });
