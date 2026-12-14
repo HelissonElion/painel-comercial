@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Painel comercial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous" defer></script>
+<script src="js/logos.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- carregando -->
+<div id="tela-carregando" class="auth"><p class="small">Carregando…</p></div>
+
+<!-- login -->
+<div id="tela-login" class="auth" hidden>
+  <div class="auth-card">
+    <div class="logos">
+      <img data-logo="dfimoveis" alt="DFimóveis.com">
+      <img data-logo="62imoveis" alt="62imóveis.com">
+      <img class="logo-timi" data-logo="timipro" alt="Timipro">
+    </div>
+    <div class="auth-body">
+      <!-- entrar -->
+      <form id="f-login" class="auth-body-inner" style="display:grid;gap:14px" novalidate>
+        <h1>Painel comercial</h1>
+        <p class="sub">Acesso restrito. Entre com o e-mail liberado pelo administrador.</p>
+        <div class="fld"><label for="l-email">E-mail</label><input class="inp" id="l-email" type="email" autocomplete="username" required></div>
+        <div class="fld"><label for="l-senha">Senha</label><input class="inp" id="l-senha" type="password" autocomplete="current-password" required></div>
+        <p class="msg err" id="l-erro" hidden></p>
+        <button class="btn pri" type="submit" id="l-entrar">Entrar</button>
+        <div class="or">ou</div>
+        <button class="btn gbtn" type="button" id="l-google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Entrar com Google
+        </button>
+        <div class="auth-links">
+          <button class="btn link" type="button" id="l-esqueci">Esqueci minha senha</button>
+          <button class="btn link" type="button" id="l-primeiro">Primeiro acesso</button>
+        </div>
+      </form>
+      <!-- esqueci a senha -->
+      <form id="f-reset" style="display:grid;gap:14px" hidden novalidate>
+        <h1>Redefinir senha</h1>
+        <p class="sub">Informe o seu e-mail. Se houver uma conta com ele, você recebe um link para criar uma senha nova.</p>
+        <div class="fld"><label for="r-email">E-mail</label><input class="inp" id="r-email" type="email" autocomplete="username" required></div>
+        <p class="msg" id="r-msg" hidden></p>
+        <button class="btn pri" type="submit" id="r-enviar">Enviar link</button>
+        <button class="btn link" type="button" data-voltar>Voltar para o login</button>
+      </form>
+      <!-- primeiro acesso -->
+      <form id="f-cadastro" style="display:grid;gap:14px" hidden novalidate>
+        <h1>Primeiro acesso</h1>
+        <p class="sub">Use o e-mail que o administrador liberou e escolha uma senha. Depois confirme o e-mail pelo link que vamos enviar.</p>
+        <div class="fld"><label for="c-email">E-mail</label><input class="inp" id="c-email" type="email" autocomplete="username" required></div>
+        <div class="fld"><label for="c-senha">Senha (mínimo 8 caracteres)</label><input class="inp" id="c-senha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="fld"><label for="c-senha2">Repita a senha</label><input class="inp" id="c-senha2" type="password" autocomplete="new-password" minlength="8" required></div>
+        <p class="msg" id="c-msg" hidden></p>
+        <button class="btn pri" type="submit" id="c-criar">Criar acesso</button>
+        <button class="btn link" type="button" data-voltar>Voltar para o login</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- confirmar e-mail -->
+<div id="tela-verificar" class="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-body" style="border-radius:var(--radius)">
+      <h1>Confirme o seu e-mail</h1>
+      <p class="sub">Enviamos um link de confirmação para <b id="v-email"></b>. Abra o e-mail, clique no link e depois volte aqui.</p>
+      <p class="msg" id="v-msg" hidden></p>
+      <button class="btn pri" type="button" id="v-ja">Já confirmei</button>
+      <button class="btn" type="button" id="v-reenviar">Reenviar o link</button>
+      <button class="btn link" type="button" data-sair>Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- sem acesso -->
+<div id="tela-negado" class="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-body" style="border-radius:var(--radius)">
+      <h1>Acesso não liberado</h1>
+      <p class="sub">O e-mail <b id="n-email"></b> ainda não tem acesso ao painel. Peça ao administrador para liberar o seu e-mail.</p>
+      <button class="btn" type="button" data-sair>Sair e entrar com outro e-mail</button>
+    </div>
+  </div>
+</div>
+
+<!-- aplicativo -->
+<div id="tela-app" hidden>
+<div class="wrap">
+  <div class="userbar">
+    <div class="who"><span>Conectado como <b id="u-email"></b></span><span class="tag" id="u-admin" hidden>Administrador</span></div>
+    <div class="acts">
+      <button class="btn" type="button" id="b-painel" hidden>Voltar ao painel</button>
+      <button class="btn" type="button" id="b-admin" hidden>Administração</button>
+      <button class="btn" type="button" data-sair>Sair</button>
+    </div>
+  </div>
+
+  <!-- ===== painel ===== -->
+  <main id="vista-painel" class="wrap" style="padding:0">
+    <div class="top">
+      <div class="logos">
+        <img data-logo="dfimoveis" alt="DFimóveis.com">
+        <img data-logo="62imoveis" alt="62imóveis.com">
+        <img class="logo-timi" data-logo="timipro" alt="Timipro Soluções em TI">
+      </div>
+      <header class="head">
+        <div>
+          <h1 class="title" id="titulo-painel">Comparativo comercial 2026 × 2025</h1>
+          <p class="take" id="resumo">Em <b data-t="per-label">—</b>, o saldo líquido de 2026 foi <b data-t="t-saldo">—</b>, <b data-t="t-saldo-d">—</b> em relação a 2025. Entraram <b data-t="t-novos">—</b> clientes novos (<span data-t="t-novos-d">—</span>) e o churn ficou em <b data-t="t-churn26">—</b>, contra <span data-t="t-churn25">—</span> no mesmo período de 2025.</p>
+        </div>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Comparar por">
+            <button type="button" class="segb" data-visao="mes" aria-pressed="true">Mês</button>
+            <button type="button" class="segb" data-visao="tri" aria-pressed="false">Trimestre</button>
+            <button type="button" class="segb" data-visao="ano" aria-pressed="false">Ano</button>
+          </div>
+          <select id="sel-mes" class="sel" aria-label="Mês">
+            <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+          </select>
+          <select id="sel-tri" class="sel" aria-label="Trimestre" hidden>
+            <option value="1">1º TRI</option><option value="2">2º TRI</option><option value="3">3º TRI</option><option value="4">4º TRI</option>
+          </select>
+          <span class="anolbl" id="lbl-ano" hidden>Acumulado do ano</span>
+          <select id="sel-emp" class="sel so-gestor" aria-label="Empresa">
+            <option value="todas">DFi + 62i</option><option value="DFi">DFimóveis</option><option value="62i">62imóveis</option>
+          </select>
+          <select id="sel-pv" class="sel so-gestor" aria-label="Promotor"><option value="">Todos os promotores</option></select>
+        </div>
+      </header>
+    </div>
+
+    <div class="empty" id="sem-dados" hidden><b>Ainda não há dados publicados.</b><span id="sem-dados-txt">O administrador precisa clicar em "Atualizar dados" na área de administração.</span></div>
+
+    <div id="conteudo" class="wrap" style="padding:0">
+      <p class="warn" id="aviso-parcial" hidden>2026 ainda não tem todos os meses deste período. A comparação usa os mesmos meses nos dois anos: <b data-t="per-meses">—</b>.</p>
+      <p class="warn" id="aviso-sem26" hidden>Ainda não há dados de 2026 para este período. Os cartões mostram só 2025.</p>
+
+      <section class="kpis">
+        <div class="card lead"><p class="lbl">Saldo líquido (R$)</p><div class="val" data-kv="saldo_r">—</div><div class="sub"><span>2025: <span data-kv25="saldo_r">—</span></span></div><div class="delta" data-kd="saldo_r">—</div></div>
+        <div class="card"><p class="lbl">Clientes novos</p><div class="val" data-kv="novos">—</div><div class="sub"><span>2025: <span data-kv25="novos">—</span></span> · <span>R$ <span data-kvs="r_novos">—</span></span></div><div class="delta" data-kd="novos">—</div></div>
+        <div class="card"><p class="lbl">Upgrades</p><div class="val" data-kv="upg">—</div><div class="sub"><span>2025: <span data-kv25="upg">—</span></span> · <span>+R$ <span data-kvs="r_upg">—</span></span></div><div class="delta" data-kd="upg">—</div></div>
+        <div class="card"><p class="lbl">Downgrades</p><div class="val" data-kv="dwg">—</div><div class="sub"><span>2025: <span data-kv25="dwg">—</span></span> · <span>−R$ <span data-kvs="r_dwg">—</span></span></div><div class="delta" data-kd="dwg">—</div></div>
+        <div class="card"><p class="lbl">Cancelamentos</p><div class="val" data-kv="canc">—</div><div class="sub"><span>2025: <span data-kv25="canc">—</span></span> · <span>R$ <span data-kvs="r_canc">—</span></span></div><div class="delta" data-kd="canc">—</div></div>
+        <div class="card"><p class="lbl">Falta de pagamento</p><div class="val" data-kv="falta">—</div><div class="sub"><span>2025: <span data-kv25="falta">—</span></span> · <span>R$ <span data-kvs="r_falta">—</span></span></div><div class="delta" data-kd="falta">—</div></div>
+        <div class="card"><p class="lbl">Clientes ativos (fim do período)</p><div class="val" data-kv="tt">—</div><div class="sub"><span>2025: <span data-kv25="tt">—</span></span></div><div class="delta" data-kd="tt">—</div></div>
+        <div class="card"><p class="lbl">Churn (cancelamentos + falta ÷ ativos)</p><div class="val" data-kv="churn">—</div><div class="sub"><span>2025: <span data-kv25="churn">—</span></span></div><div class="delta" data-kd="churn">—</div></div>
+      </section>
+
+      <section class="panel" id="sec-comissao">
+        <div class="ph"><h2 class="h2" id="com-titulo">Comissão no período</h2><span class="small">Fonte: planilha de comissões (Vendas DFi e Vendas 62i)</span></div>
+        <div class="kpis kpis3">
+          <div class="card lead"><p class="lbl" id="com-lbl">Comissão (R$)</p><div class="val" data-com="v26">—</div><div class="sub"><span>2025: <span data-com="v25">—</span></span></div><div class="delta" data-com="delta">—</div></div>
+          <div class="card"><p class="lbl">Meta do plano no período</p><div class="val" data-com="meta">—</div><div class="sub"><span>Plano de metas da planilha</span></div></div>
+          <div class="card"><p class="lbl">Cumprimento da meta</p><div class="val" data-com="pct">—</div><div class="sub"><span data-com="pct-txt">—</span></div></div>
+        </div>
+        <div class="scroll so-gestor"><table class="tab"><thead><tr><th>Promotor</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao"></tbody></table></div>
+        <div class="scroll so-promotor" hidden><table class="tab"><thead><tr><th>Mês</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao-mes"></tbody></table></div>
+        <p class="note">Meses sem valor lançado na planilha de comissões ficam fora da soma. A comparação usa os mesmos meses de 2025.</p>
+      </section>
+
+      <section class="row" id="sec-graficos">
+        <div class="panel">
+          <div class="ph">
+            <h2 class="h2">Mês a mês</h2>
+            <select id="sel-met" class="sel" aria-label="Indicador dos gráficos">
+              <option value="saldo_r">Saldo líquido (R$)</option><option value="novos">Clientes novos</option><option value="r_novos">R$ novos</option><option value="upg">Upgrades</option><option value="r_upg">R$ upgrades</option><option value="dwg">Downgrades</option><option value="canc">Cancelamentos</option><option value="r_canc">R$ cancelamentos</option><option value="falta">Falta de pagamento</option><option value="r_falta">R$ falta de pagamento</option><option value="tt">Clientes ativos</option><option value="churn">Churn</option><option value="timipro">TIMIPRO</option><option value="comissao">Comissão (R$)</option>
+            </select>
+          </div>
+          <div class="leg"><span><i class="sw" style="background:var(--s26)"></i>2026</span><span><i class="sw" style="background:var(--s25)"></i>2025</span><span><i class="sw" style="background:var(--band);height:10px"></i>Período selecionado</span></div>
+          <div class="fig" id="g-trend"></div>
+        </div>
+        <div class="panel so-gestor">
+          <h2 class="h2">Por promotor no período</h2>
+          <div class="leg"><span><i class="dot st" style="background:var(--s26)"></i>2026</span><span><i class="dot st" style="border:2px solid var(--s25)"></i>2025</span></div>
+          <div class="db" id="g-dumb"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="h2">Todos os indicadores do período</h2>
+        <div class="scroll"><table class="tab"><thead><tr><th>Indicador</th><th>2026</th><th>2025</th><th>Variação</th></tr></thead><tbody id="t-metricas"></tbody></table></div>
+      </section>
+
+      <section class="panel so-gestor">
+        <h2 class="h2">Promotores: 2026 contra 2025</h2>
+        <div class="scroll"><table class="tab"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
+        <p class="note">Saldo líquido = R$ novos + R$ upgrades + R$ TIMIPRO − R$ downgrades − R$ cancelamentos − R$ falta de pagamento. Churn = (cancelamentos + falta de pagamento) ÷ clientes ativos no fim do período.</p>
+      </section>
+
+      <p class="warn" id="aviso-2025" hidden>Em 2025, de janeiro a junho, novos, upgrades, downgrades e TIMIPRO foram reconstruídos pelo histórico de planos do ADM (as abas mensais só existem a partir de julho). Os clientes ativos de 2025 são estimativa (margem de cerca de 5%).</p>
+
+      <details>
+        <summary>Como os números são calculados</summary>
+        <ul>
+          <li>Os dados vêm das abas ResumoMensalDFi-62i das planilhas Controle de Contratos 2025 e 2026 e da planilha de comissões. Novos, upgrades e downgrades vêm das fórmulas da planilha; cancelamentos e clientes ativos são buscados no ADM no dia 1º, e a falta de pagamento no dia 20. <span id="atualizado"></span></li>
+          <li>Mês, trimestre e ano comparam os mesmos meses nos dois anos. Se 2026 ainda não fechou um mês do período, ele fica fora dos dois lados.</li>
+          <li>Cancelamentos são os pedidos registrados no ADM (sem revertidos). Falta de pagamento são boletos com vencimento no mês que seguem em aberto.</li>
+          <li>R$ de upgrades e downgrades é a diferença entre o plano novo e o anterior.</li>
+          <li>Clientes ativos e churn usam o último mês do período.</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+
+  <!-- ===== administração ===== -->
+  <main id="vista-admin" class="wrap" style="padding:0" hidden>
+    <div class="top">
+      <div class="logos">
+        <img data-logo="dfimoveis" alt="DFimóveis.com">
+        <img data-logo="62imoveis" alt="62imóveis.com">
+        <img class="logo-timi" data-logo="timipro" alt="Timipro Soluções em TI">
+      </div>
+      <header class="head"><div><h1 class="title">Administração</h1><p class="take">Libere ou remova e-mails e publique os números mais recentes das planilhas.</p></div></header>
+    </div>
+
+    <section class="adm">
+      <div class="panel">
+        <h2 class="h2">Quem tem acesso</h2>
+        <form id="f-add" style="display:grid;gap:10px" novalidate>
+          <div class="form-row form-row2">
+            <div class="fld"><label for="a-email">E-mail</label><input class="inp" id="a-email" type="email" placeholder="nome@empresa.com" required></div>
+            <div class="fld"><label for="a-nome">Nome (opcional)</label><input class="inp" id="a-nome" type="text" maxlength="80"></div>
+          </div>
+          <div class="form-row">
+            <div class="fld"><label for="a-papel">O que pode ver</label>
+              <select class="sel" id="a-papel"><option value="promotor">Promotor (só os próprios números)</option><option value="gestor">Gestor (painel completo)</option></select></div>
+            <div class="fld" id="a-pv-fld"><label for="a-pv">Promotor</label>
+              <select class="sel" id="a-pv"><option value="">Escolha…</option><option value="alexandre">Alexandre (Alexandre Araújo)</option><option value="peres">Peres (Alexandre Peres)</option><option value="elizangela">Elizangela</option><option value="guto">Guto (José Augusto)</option><option value="edicarlos">Edicarlos</option><option value="maria-g">Maria G.</option><option value="douglas">Douglas</option><option value="fernando">Fernando</option></select></div>
+            <button class="btn pri" type="submit" id="a-add">Liberar acesso</button>
+          </div>
+        </form>
+        <label class="chk"><input type="checkbox" id="a-convite" checked> Enviar e-mail para a pessoa criar a senha</label>
+        <p class="msg" id="a-msg" hidden></p>
+        <div class="scroll"><table class="tab users"><thead><tr><th>E-mail</th><th>Nome</th><th>Vê</th><th>Liberado em</th><th></th></tr></thead><tbody id="t-acessos"></tbody></table></div>
+        <p class="note">O administrador (supervisor@dfimoveis.com.br) sempre tem acesso e não aparece nesta lista. Quem usa Gmail ou Google Workspace também pode entrar com o botão "Entrar com Google".</p>
+      </div>
+
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="panel">
+          <h2 class="h2">Dados do painel</h2>
+          <p class="small" id="d-info">—</p>
+          <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
+            <li>Todo dia às 7h: lê as planilhas (resumo mensal e comissões) e publica no painel.</li>
+            <li>Dia 1º: busca no ADM os cancelamentos e os clientes ativos do mês anterior e grava na planilha 2026.</li>
+            <li>Dia 20: busca no ADM a falta de pagamento do mês anterior e grava na planilha 2026.</li>
+          </ul>
+          <p class="note">Para atualizar fora desses horários: GitHub → repositório dfi-financeiro → Actions → "Painel comercial" → Run workflow.</p>
+        </div>
+        <div class="panel">
+          <h2 class="h2">Histórico</h2>
+          <div class="log" id="l-log"><span>—</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Painel comercial DFimóveis · 62imóveis · Timipro</p>
+</div>
+</div>
+</body>
+</html>
