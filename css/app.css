@@ -155,21 +155,89 @@ details li{margin:4px 0}
 .log{display:grid;gap:6px;font-size:13px;color:var(--muted);max-height:260px;overflow:auto}
 .log b{color:var(--fg);font-weight:600}
 
-@media (max-width:900px){
-  .row,.adm{grid-template-columns:minmax(0,1fr)}
+/* ---------- responsivo ---------- */
+/* telas grandes: usa mais da largura */
+@media (min-width:1680px){
+  .wrap{max-width:1600px}
+  .val{font-size:32px}
+}
+@media (min-width:2200px){
+  .wrap{max-width:1960px}
+  body{font-size:16px}
+}
+/* notebooks pequenos e tablets na horizontal */
+@media (max-width:1180px){
   .head{grid-template-columns:minmax(0,1fr)}
   .ctl{justify-content:flex-start}
+}
+/* tablets */
+@media (max-width:900px){
+  .row,.adm{grid-template-columns:minmax(0,1fr)}
   .form-row{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kpis.kpis3,.form-row.form-row2{grid-template-columns:minmax(0,1fr)}
+  .form-row.form-row2{grid-template-columns:minmax(0,1fr)}
+  .kpis.kpis3 .val{font-size:clamp(20px,3vw,26px)}
+  .tab.users td{white-space:normal;overflow-wrap:anywhere}
 }
-@media (max-width:520px){
-  .wrap{padding:12px 16px}
-  .logos{padding:12px 16px;gap:10px 20px}
-  .logos img{height:32px}
-  .logos .logo-timi{height:28px;margin-left:0}
-  .head{padding:16px}
-  .dbr{grid-template-columns:70px minmax(0,1fr)}
+@media (max-width:700px){
+  .kpis.kpis3{grid-template-columns:minmax(0,1fr)}
+  .kpis.kpis3 .val{font-size:26px}
+}
+/* celulares */
+@media (max-width:640px){
+  body{font-size:14px}
+  .wrap{padding:12px;gap:12px}
+  .userbar{font-size:13px}
+  .userbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+  .logos{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 14px}
+  .logos img{height:28px;max-width:31%}
+  .logos .logo-timi{height:24px;margin-left:0}
+  .auth-card .logos img{height:30px}
+  .auth-card .logos .logo-timi{height:26px}
+  .head{padding:16px 14px;gap:12px}
+  .take{font-size:14px}
+  .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+  .ctl .seg{grid-column:1/-1;display:flex}
+  .ctl .segb{flex:1}
+  .ctl .sel{width:100%}
+  .ctl #sel-pv{grid-column:1/-1}
+  .anolbl{align-self:center}
+  .kpis{gap:8px}
+  .card{padding:12px;gap:3px}
+  .val{font-size:22px}
+  .sub,.lbl{font-size:12px}
+  .delta{font-size:12px;padding:2px 7px}
+  .panel{padding:14px 12px}
+  .h2{font-size:17px}
+  .fig{min-height:240px}
+  .db{min-height:0}
+  .dbr{grid-template-columns:76px minmax(0,1fr)}
   .dbv{grid-column:2;text-align:left}
+  /* tabelas viram cartões: um cartão por linha, cada valor com o seu rótulo */
+  .tab.cards thead{display:none}
+  .tab.cards,.tab.cards tbody{display:block}
+  .tab.cards tr{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:6px 10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+  .tab.cards[data-cols="1"]{--cols:1}
+  .tab.cards[data-cols="3"]{--cols:3}
+  .tab.cards[data-cols="pv"]{--cols:4}
+  .tab.cards[data-cols="pv"] td:nth-child(n+10):nth-child(-n+15){grid-column:span 2}
+  .tab.cards[data-cols="ano"] td{white-space:nowrap}
+  .tab.cards[data-cols="ano"] td:nth-child(n+2):nth-child(-n+4){grid-column:1}
+  .tab.cards[data-cols="ano"] td:nth-child(n+5){grid-column:2}
+  .tab.cards[data-cols="ano"] td:nth-child(2),.tab.cards[data-cols="ano"] td:nth-child(5){grid-row:2}
+  .tab.cards[data-cols="ano"] td:nth-child(3),.tab.cards[data-cols="ano"] td:nth-child(6){grid-row:3}
+  .tab.cards[data-cols="ano"] td:nth-child(4),.tab.cards[data-cols="ano"] td:nth-child(7){grid-row:4}
+  .tab.cards td{display:grid;gap:1px;align-content:start;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+  .tab.cards td::before{content:attr(data-label);font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
+  .tab.cards td:first-child{grid-column:1/-1;grid-row:1;font-weight:700;font-size:15px;color:var(--fg);padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .tab.cards td:first-child::before,.tab.cards td:empty::before{content:none}
+  .tab.cards td[colspan]{grid-column:1/-1;border:0;font-weight:400;color:var(--muted)}
+  .tab.cards tr.tot{background:var(--band);border-color:transparent}
+  .tab.cards tr.tot td{border-top:0}
+  .tab.users.cards td:last-child{justify-self:start}
 }
-@media (max-width:400px){.kpis{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:340px){
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .tab.cards[data-cols="3"],.tab.cards[data-cols="pv"]{--cols:2}
+  .tab.cards[data-cols="pv"] td:nth-child(n+10):nth-child(-n+15){grid-column:auto}
+}
