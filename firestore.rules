@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Regras de segurança do painel comercial.
+// - Administrador (supervisor@dfimoveis.com.br): libera/remove e-mails e vê tudo.
+// - Gestor: vê o painel completo (todas as empresas e promotores).
+// - Promotor: vê só o documento do próprio promotor (/pv/{pv}).
+// - Os dados são gravados pela rotina automática (conta de serviço, fora destas regras)
+//   ou pelo administrador. Todo o resto é negado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function confirmado() { return logado() && request.auth.token.email_verified == true; }
+    function meuEmail() { return request.auth.token.email.lower(); }
+    function admin() { return confirmado() && meuEmail() == 'supervisor@dfimoveis.com.br'; }
+    function caminhoAcesso() { return /databases/$(database)/documents/acessos/$(meuEmail()); }
+    function liberado() { return confirmado() && exists(caminhoAcesso()); }
+    function acesso() { return get(caminhoAcesso()).data; }
+    function gestor() { return liberado() && acesso().papel == 'gestor'; }
+    function promotorDe(pv) { return liberado() && acesso().papel == 'promotor' && acesso().pv == pv; }
+
+    function acessoValido(email) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'nome', 'papel', 'pv', 'criadoEm', 'criadoPor'])
+        && d.email == email
+        && email == email.lower()
+        && (d.papel == 'gestor'
+            || (d.papel == 'promotor' && d.pv in ['alexandre', 'peres', 'elizangela', 'guto',
+                                                  'edicarlos', 'maria-g', 'douglas', 'fernando']));
+    }
+
+    match /acessos/{email} {
+      allow get: if admin() || (confirmado() && email == meuEmail());
+      allow list: if admin();
+      allow create, update: if admin() && acessoValido(email);
+      allow delete: if admin();
+    }
+
+    match /dados/{doc} {
+      allow read: if admin() || gestor();
+      allow write: if admin();
+    }
+
+    match /pv/{pv} {
+      allow read: if admin() || gestor() || promotorDe(pv);
+      allow write: if admin();
+    }
+
+    match /log/{id} {
+      allow read: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['acao', 'alvo', 'por', 'em']);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
