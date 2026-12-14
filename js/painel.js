@@ -197,6 +197,25 @@ const fmtD = (m, d) => {
 const tom = (m, d) => (d == null || d === 0 ? '' : ((d > 0) !== MENOR_MELHOR.has(m) ? 'good' : 'bad'));
 const faixa = (ms) => (ms.length === 1 ? MES[ms[0] - 1] : ABR[ms[0] - 1].toLowerCase() + '–' + ABR[ms[ms.length - 1] - 1].toLowerCase());
 
+/* ---------- tabelas no celular: cada célula leva o nome da coluna (vira cartão via CSS) ---------- */
+function rotular(t) {
+  const hs = [...t.querySelectorAll('thead th')].map((h) => h.textContent.trim());
+  // "25" / "2025" sozinho herda o nome da coluna anterior ("Novos 26" -> "Novos 25")
+  const nomes = hs.map((h, i) => (/^(20)?25$/.test(h) && i > 0 ? hs[i - 1].replace(/\b2026\b/, '2025').replace(/\b26\b/, '25') : h));
+  for (const tr of t.tBodies[0] ? t.tBodies[0].rows : []) {
+    let k = 0;
+    for (const td of tr.cells) {
+      const n = nomes[k] || '';
+      if (td.dataset.label !== n) td.dataset.label = n;
+      k += td.colSpan || 1;
+    }
+  }
+}
+for (const t of document.querySelectorAll('table.tab')) {
+  rotular(t);
+  if (t.tBodies[0]) new MutationObserver(() => rotular(t)).observe(t.tBodies[0], {childList: true});
+}
+
 /* ---------- estado e controles ---------- */
 const CHAVE = 'painel-comercial:filtros';
 let dados = null;              // {s2025:[], s2026:[]}
@@ -390,7 +409,7 @@ function desenharTendencia(meses, per) {
   if (!window.d3) { el.textContent = 'Carregando gráfico…'; setTimeout(desenhar, 300); return; }
   const d3 = window.d3;
   const m = params.metrica || 'saldo_r';
-  const W = Math.max(280, el.clientWidth), H = 300, ml = 64, mr = 16, mt = 16, mb = 30;
+  const W = Math.max(260, el.clientWidth), H = W < 520 ? 240 : W > 1100 ? 340 : 300, ml = W < 520 ? 50 : 64, mr = 16, mt = 16, mb = 30;
   const s = (ano) => meses.filter((r) => r.ano === ano).map((r) => ({mes: r.mes, v: r[m]})).filter((p) => p.v != null);
   const s25 = s(2025), s26 = s(2026);
   const all = s25.concat(s26).map((p) => p.v);
