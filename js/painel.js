@@ -4,8 +4,12 @@ const MESES_N = ['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','A
 const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const ABR = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const ORDEM_PV = ['Alexandre','Elizangela','Guto','Edicarlos','Peres','Maria G.','Douglas','Fernando'];
-const MENOR_MELHOR = new Set(['dwg','r_dwg','canc','r_canc','falta','r_falta','churn']);
-const REAIS = new Set(['saldo_r','r_novos','r_upg','r_timipro','r_dwg','r_canc','r_falta','comissao']);
+const MENOR_MELHOR = new Set(['dwg','r_dwg','canc','r_canc','falta','r_falta','churn','saida_r']);
+const REAIS = new Set(['entrada_r','saida_r','saldo_r','r_novos','r_upg','r_timipro','r_dwg','r_canc','r_falta','comissao']);
+const CENTAVOS = new Set(['entrada_r','saida_r','saldo_r']);   // valores brutos e saldo com centavos, como na planilha
+const r2 = (n) => Math.round(n * 100) / 100;
+const entradaBruta = (o, s = '') => o['r_upg' + s] + o['r_novos' + s] + o['r_timipro' + s];
+const saidaBruta = (o, s = '') => o['r_dwg' + s] + o['r_canc' + s] + o['r_falta' + s];
 const EMPRESA_PV = (pv) => (/^(Douglas|Fernando)/i.test(pv) ? '62i' : 'DFi');
 const nf0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
 const nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -86,11 +90,12 @@ function calcMeses(l25, l26, p, d) {
     const a = acc.get(k);
     for (const f of F) a[f] += Number(r[f]) || 0;
   }
-  const r2 = (n) => Math.round(n * 100) / 100;
   return [...acc.values()].sort((x, y) => x.ano - y.ano || x.mes - y.mes).map((a) => {
     const o = {...a};
     o.saldo = a.upg + a.timipro - a.dwg + a.novos - a.canc - a.falta;
-    o.saldo_r = a.r_upg + a.r_timipro - a.r_dwg + a.r_novos - a.r_canc - a.r_falta;
+    o.entrada_r = entradaBruta(a);
+    o.saida_r = saidaBruta(a);
+    o.saldo_r = o.entrada_r - o.saida_r;
     o.churn = a.tt ? (a.canc + a.falta) / a.tt * 100 : null;
     let c = null;
     for (const q of pvsCom(d, p)) { const v = valorCom(d.comissao, String(a.ano), q, String(a.mes)); if (v != null) c = (c || 0) + v; }
@@ -122,7 +127,7 @@ function calcComissao(d, p, per) {
 }
 
 function calcPeriodo(meses, per) {
-  const nomes = [['saldo_r','Saldo líquido (R$)'],['saldo','Saldo de contratos'],['novos','Clientes novos'],['r_novos','R$ novos'],['upg','Upgrades'],['r_upg','R$ upgrades (diferença)'],['timipro','TIMIPRO'],['r_timipro','R$ TIMIPRO'],['dwg','Downgrades'],['r_dwg','R$ downgrades (diferença)'],['canc','Cancelamentos'],['r_canc','R$ cancelamentos'],['falta','Falta de pagamento'],['r_falta','R$ falta de pagamento'],['tt','Clientes ativos (fim do período)'],['churn','Churn (%)']];
+  const nomes = [['entrada_r','Entrada bruta (R$)'],['saida_r','Saída bruta (R$)'],['saldo_r','Saldo líquido (R$)'],['saldo','Saldo de contratos'],['novos','Clientes novos'],['r_novos','R$ novos'],['upg','Upgrades'],['r_upg','R$ upgrades (diferença)'],['timipro','TIMIPRO'],['r_timipro','R$ TIMIPRO'],['dwg','Downgrades'],['r_dwg','R$ downgrades (diferença)'],['canc','Cancelamentos'],['r_canc','R$ cancelamentos'],['falta','Falta de pagamento'],['r_falta','R$ falta de pagamento'],['tt','Clientes ativos (fim do período)'],['churn','Churn (%)']];
   const val = (ano, f) => {
     if (ano === 2026 && !per.tem26) return null;
     const rows = meses.filter((r) => r.ano === ano && per.usa.includes(r.mes));
@@ -135,7 +140,7 @@ function calcPeriodo(meses, per) {
   };
   return nomes.map(([metrica, nome]) => {
     let a = val(2026, metrica), b = val(2025, metrica);
-    const dec = metrica === 'churn' ? 100 : 1;
+    const dec = metrica === 'churn' || CENTAVOS.has(metrica) ? 100 : 1;
     if (a != null) a = Math.round(a * dec) / dec;
     if (b != null) b = Math.round(b * dec) / dec;
     let delta = null;
@@ -162,9 +167,11 @@ function calcPromotores(l25, l26, p, per) {
   }
   const out = [...por.values()].map((o) => {
     for (const s of ['_26', '_25']) {
-      if (o['ttm' + s] == null) { for (const f of F.concat(['tt','saldo','saldo_r','churn'])) o[f + s] = null; continue; }
+      if (o['ttm' + s] == null) { for (const f of F.concat(['tt','saldo','entrada_r','saida_r','saldo_r','churn'])) o[f + s] = null; continue; }
       o['saldo' + s] = o['upg' + s] + o['timipro' + s] - o['dwg' + s] + o['novos' + s] - o['canc' + s] - o['falta' + s];
-      o['saldo_r' + s] = Math.round(o['r_upg' + s] + o['r_timipro' + s] - o['r_dwg' + s] + o['r_novos' + s] - o['r_canc' + s] - o['r_falta' + s]);
+      o['entrada_r' + s] = r2(entradaBruta(o, s));
+      o['saida_r' + s] = r2(saidaBruta(o, s));
+      o['saldo_r' + s] = r2(o['entrada_r' + s] - o['saida_r' + s]);
       o['churn' + s] = o['tt' + s] ? Math.round((o['canc' + s] + o['falta' + s]) / o['tt' + s] * 10000) / 100 : null;
       for (const f of ['r_novos','r_upg','r_timipro','r_dwg','r_canc','r_falta']) o[f + s] = Math.round(o[f + s]);
       delete o['ttm' + s];
@@ -179,7 +186,7 @@ function calcPromotores(l25, l26, p, per) {
 const fmt = (m, v) => {
   if (v == null || isNaN(v)) return '—';
   if (m === 'churn') return nf2.format(v) + '%';
-  if (REAIS.has(m)) return (v < 0 ? '−' : '') + 'R$ ' + nf0.format(Math.abs(v));
+  if (REAIS.has(m)) return (v < 0 ? '−' : '') + 'R$ ' + (CENTAVOS.has(m) ? nf2 : nf0).format(Math.abs(v));
   return nf0.format(v);
 };
 const fmtD = (m, d) => {
@@ -290,16 +297,51 @@ function desenhar() {
   for (const r of promotores) {
     const tr = tp.insertRow();
     tr.insertCell().textContent = r.pv;
-    for (const m of ['novos','upg','canc','falta','saldo_r','churn']) {
+    for (const m of ['novos','upg','canc','falta','entrada_r','saida_r','saldo_r','churn']) {
       const a = tr.insertCell(); a.className = 'y26'; a.textContent = fmt(m, r[m + '_26']);
       tr.insertCell().textContent = fmt(m, r[m + '_25']);
     }
   }
-  if (!promotores.length) { const td = tp.insertRow().insertCell(); td.colSpan = 13; td.textContent = 'Sem dados de promotores neste período.'; }
+  if (!promotores.length) { const td = tp.insertRow().insertCell(); td.colSpan = 17; td.textContent = 'Sem dados de promotores neste período.'; }
 
+  desenharMensal(meses, per);
   desenharComissao(per);
   desenharTendencia(meses, per);
   desenharHalteres(promotores);
+}
+
+/* Entradas e saídas brutas mês a mês (respeita empresa e promotor; o período não filtra) */
+function desenharMensal(meses, per) {
+  const tb = $('#t-mensal');
+  if (!tb) return;
+  tb.replaceChildren();
+  const de = (ano, m) => meses.find((r) => r.ano === ano && r.mes === m);
+  const cel = (tr, ano, r, f) => { const c = tr.insertCell(); if (ano === 2026) c.className = 'y26'; c.textContent = r ? fmt(f, r[f]) : '—'; };
+  const linha = (nome, a, b, tot) => {
+    const tr = tb.insertRow(); if (tot) tr.className = 'tot';
+    tr.insertCell().textContent = nome;
+    for (const f of ['entrada_r', 'saida_r', 'saldo_r']) cel(tr, 2026, a, f);
+    for (const f of ['entrada_r', 'saida_r', 'saldo_r']) cel(tr, 2025, b, f);
+  };
+  let n = 0;
+  for (let m = 1; m <= 12; m++) {
+    const a = de(2026, m), b = de(2025, m);
+    if (!a && !b) continue;
+    linha(MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1), a, b, false);
+    n++;
+  }
+  if (!n) { const td = tb.insertRow().insertCell(); td.colSpan = 7; td.textContent = 'Sem dados para estes filtros.'; return; }
+  // acumulado nos meses que 2026 já tem, nos dois anos (mesma base de comparação do resto do painel)
+  const base = per.pres.length ? per.pres : [1,2,3,4,5,6,7,8,9,10,11,12];
+  const soma = (ano) => {
+    const rs = meses.filter((r) => r.ano === ano && base.includes(r.mes));
+    if (!rs.length) return null;
+    const o = {entrada_r: 0, saida_r: 0, saldo_r: 0};
+    for (const r of rs) for (const f of Object.keys(o)) o[f] += Number(r[f]) || 0;
+    for (const f of Object.keys(o)) o[f] = r2(o[f]);
+    return o;
+  };
+  linha('Acumulado ' + faixa(base), soma(2026), soma(2025), true);
 }
 
 function desenharComissao(per) {
