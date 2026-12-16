@@ -147,6 +147,7 @@
     <div id="conteudo" class="wrap" style="padding:0">
       <p class="warn" id="aviso-parcial" hidden>2026 ainda não tem todos os meses deste período. A comparação usa os mesmos meses nos dois anos: <b data-t="per-meses">—</b>.</p>
       <p class="warn" id="aviso-sem26" hidden>Ainda não há dados de 2026 para este período. Os cartões mostram só 2025.</p>
+      <p class="warn" id="aviso-entrada" hidden></p>
 
       <section class="kpis kpis3">
         <div class="card"><p class="lbl">Entrada bruta (R$)</p><div class="val" data-kv="entrada_r">—</div><div class="sub"><span>2025: <span data-kv25="entrada_r">—</span></span></div><div class="sub"><span>Novos + upgrades + TIMIPRO</span></div><div class="delta" data-kd="entrada_r">—</div></div>
@@ -175,6 +176,7 @@
         <div class="scroll so-gestor"><table class="tab cards" data-cols="3"><thead><tr><th>Promotor</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao"></tbody></table></div>
         <div class="scroll so-promotor" hidden><table class="tab cards" data-cols="3"><thead><tr><th>Mês</th><th>Comissão 2026</th><th>2025</th><th>Variação</th><th>Meta</th><th>% da meta</th></tr></thead><tbody id="t-comissao-mes"></tbody></table></div>
         <p class="note">Meses sem valor lançado na planilha de comissões ficam fora da soma. A comparação usa os mesmos meses de 2025.</p>
+        <p class="note nota-entrada so-gestor" hidden></p>
       </section>
 
       <section class="row" id="sec-graficos">
@@ -210,6 +212,7 @@
         <h2 class="h2">Promotores: 2026 contra 2025</h2>
         <div class="scroll"><table class="tab cards" data-cols="pv"><thead><tr><th>Promotor</th><th>Novos 26</th><th>25</th><th>UpG 26</th><th>25</th><th>Canc. 26</th><th>25</th><th>Falta 26</th><th>25</th><th>Entrada R$ 26</th><th>25</th><th>Saída R$ 26</th><th>25</th><th>Saldo R$ 26</th><th>25</th><th>Churn 26</th><th>25</th></tr></thead><tbody id="t-promotores"></tbody></table></div>
         <p class="note">Entrada bruta = R$ novos + R$ upgrades + R$ TIMIPRO. Saída bruta = R$ downgrades + R$ cancelamentos + R$ falta de pagamento. Saldo líquido = entrada − saída. Churn de cada mês = (cancelamentos + falta de pagamento) ÷ clientes ativos do mês; no trimestre e no ano é a média dos meses que têm dados.</p>
+        <p class="note nota-entrada" hidden></p>
       </section>
 
       <p class="warn" id="aviso-2025" hidden>Em 2025, de janeiro a junho, novos, upgrades, downgrades e TIMIPRO foram reconstruídos pelo histórico de planos do ADM (as abas mensais só existem a partir de julho). Os clientes ativos de 2025 são estimativa (margem de cerca de 5%).</p>
