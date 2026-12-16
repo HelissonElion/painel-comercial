@@ -68,21 +68,26 @@ function periodoDe(p, linhas2026) {
   return {v, ms, usa: tem26 ? ms.filter((m) => pres.includes(m)) : ms, tem26, pres, ult};
 }
 
-/* Promotor que entrou na empresa durante 2025: os meses de 2025 antes da entrada não são dele.
+/* Promotor com janela própria de comparação (entrou na empresa durante 2025).
    Na comparação individual dele (filtro do promotor, login dele, linha dele nas tabelas) 2026 e
-   2025 usam só os meses a partir da entrada; se o período não tem nenhum, fica sem base em 2025.
+   2025 usam só os meses da janela (de..ate); fora dela não há base de comparação em 2025.
    Os totais da empresa continuam com todos os meses. */
-const ENTRADA_2025 = {'Fernando': 8};   // Fernando entrou em agosto de 2025
+const JANELA_PV = {'Fernando': {de: 8, ate: 10}};   // Fernando entrou em agosto de 2025; compara agosto a outubro
+const naJanela = (j, m) => m >= j.de && m <= j.ate;
 function janelaPv(pv, usa) {
-  const e = ENTRADA_2025[pv];
-  if (!e) return {usa, sem25: false, restrito: false, entrada: null};
-  const c = usa.filter((m) => m >= e);
-  if (!c.length) return {usa, sem25: true, restrito: false, entrada: e};
-  return {usa: c, sem25: false, restrito: c.length !== usa.length, entrada: e};
+  const j = JANELA_PV[pv];
+  if (!j) return {usa, sem25: false, restrito: false, entrada: null};
+  const c = usa.filter((m) => naJanela(j, m));
+  if (!c.length) return {usa, sem25: true, restrito: false, entrada: j.de, ate: j.ate};
+  return {usa: c, sem25: false, restrito: c.length !== usa.length, entrada: j.de, ate: j.ate};
 }
-const textoEntrada = (pv, w) => pv + ' entrou em ' + MES[w.entrada - 1] + ' de 2025: ' + (w.sem25
-  ? 'neste período não há base de comparação em 2025 para ele.'
-  : 'a comparação dele usa só os meses a partir de ' + MES[w.entrada - 1] + ', nos dois anos (' + faixa(w.usa) + ').');
+const textoEntrada = (pv, w) => {
+  const jan = MES[w.entrada - 1] + ' a ' + MES[w.ate - 1];
+  const inteira = w.usa.length === w.ate - w.entrada + 1;
+  return pv + ' entrou em ' + MES[w.entrada - 1] + ' de 2025: a comparação dele usa só ' + jan + ', nos dois anos' + (w.sem25
+    ? '. Este período está fora dessa janela, então não há base de comparação em 2025.'
+    : inteira ? '.' : ' (neste período: ' + faixa(w.usa) + ').');
+};
 
 const valorCom = (tab, ano, pv, mes) => {
   const v = tab && tab[ano] && tab[ano][pv] ? tab[ano][pv][mes] : null;
@@ -98,11 +103,11 @@ function calcMeses(l25, l26, p, d, foco) {
   const emp = p.empresa || 'todas', pv = p.pv || '';
   const F = ['novos','r_novos','upg','r_upg','timipro','r_timipro','dwg','r_dwg','canc','r_canc','falta','r_falta','tt'];
   const acc = new Map();
-  const entrada = foco ? ENTRADA_2025[foco] : null;
+  const jan = foco ? JANELA_PV[foco] : null;
   for (const r of [...(l25 || []), ...(l26 || [])]) {
     if (emp !== 'todas' && r.empresa !== emp) continue;
     if (pv && r.pv !== pv) continue;
-    if (entrada && r.ano === 2025 && r.mes < entrada) continue;   // meses de 2025 antes da entrada não são dele
+    if (jan && r.ano === 2025 && !naJanela(jan, r.mes)) continue;   // 2025 fora da janela dele: sem base
     const k = r.ano + '-' + r.mes;
     if (!acc.has(k)) acc.set(k, Object.assign({ano: r.ano, mes: r.mes}, Object.fromEntries(F.map((f) => [f, 0]))));
     const a = acc.get(k);
@@ -309,7 +314,7 @@ function desenhar() {
   // visão de um promotor só (filtro ou login dele): aplica a janela de comparação dele
   const foco = (modo.papel === 'promotor' ? modo.pv : params.pv) || '';
   const jf = janelaPv(foco, per.usa);
-  if (jf.entrada) Object.assign(per, {usa: jf.usa, sem25: jf.sem25, entrada: jf.entrada});
+  if (jf.entrada) Object.assign(per, {usa: jf.usa, sem25: jf.sem25, entrada: jf.entrada, ate: jf.ate});
   const meses = calcMeses(l25, l26, params, dados, jf.entrada ? foco : '');
   const periodo = calcPeriodo(meses, per);
   const promotores = calcPromotores(l25, l26, params, per);
@@ -403,9 +408,10 @@ function desenharMensal(meses, per) {
   }
   if (!n) { const td = tb.insertRow().insertCell(); td.colSpan = 7; td.textContent = 'Sem dados para estes filtros.'; return; }
   // acumulado nos meses que 2026 já tem, nos dois anos (mesma base de comparação do resto do painel);
-  // promotor que entrou em 2025: só a partir do mês de entrada
+  // promotor com janela própria: só os meses da janela dele
   let base = per.pres.length ? per.pres : [1,2,3,4,5,6,7,8,9,10,11,12];
-  if (per.entrada && base.some((m) => m >= per.entrada)) base = base.filter((m) => m >= per.entrada);
+  const jb = per.entrada ? {de: per.entrada, ate: per.ate} : null;
+  if (jb && base.some((m) => naJanela(jb, m))) base = base.filter((m) => naJanela(jb, m));
   const soma = (ano) => {
     const rs = meses.filter((r) => r.ano === ano && base.includes(r.mes));
     if (!rs.length) return null;
@@ -451,7 +457,7 @@ function desenharComissao(per) {
   const tm = $('#t-comissao-mes'); tm.replaceChildren();
   const pv = modo.pv;
   for (let m = 1; m <= 12; m++) {
-    const antes = ENTRADA_2025[pv] && m < ENTRADA_2025[pv];   // 2025 antes da entrada do promotor: sem base
+    const antes = JANELA_PV[pv] && !naJanela(JANELA_PV[pv], m);   // 2025 fora da janela do promotor: sem base
     const v26 = valorCom(dados.comissao, '2026', pv, String(m)), v25 = antes ? null : valorCom(dados.comissao, '2025', pv, String(m)), meta = valorCom(dados.meta, '2026', pv, String(m));
     if (v26 == null && v25 == null) continue;
     const r = {v26, v25, meta, delta: v26 != null && v25 ? Math.round((v26 - v25) / v25 * 1000) / 10 : null, pct: v26 != null && meta ? v26 / meta * 100 : null};
