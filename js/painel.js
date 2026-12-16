@@ -68,6 +68,22 @@ function periodoDe(p, linhas2026) {
   return {v, ms, usa: tem26 ? ms.filter((m) => pres.includes(m)) : ms, tem26, pres, ult};
 }
 
+/* Promotor que entrou na empresa durante 2025: os meses de 2025 antes da entrada não são dele.
+   Na comparação individual dele (filtro do promotor, login dele, linha dele nas tabelas) 2026 e
+   2025 usam só os meses a partir da entrada; se o período não tem nenhum, fica sem base em 2025.
+   Os totais da empresa continuam com todos os meses. */
+const ENTRADA_2025 = {'Fernando': 8};   // Fernando entrou em agosto de 2025
+function janelaPv(pv, usa) {
+  const e = ENTRADA_2025[pv];
+  if (!e) return {usa, sem25: false, restrito: false, entrada: null};
+  const c = usa.filter((m) => m >= e);
+  if (!c.length) return {usa, sem25: true, restrito: false, entrada: e};
+  return {usa: c, sem25: false, restrito: c.length !== usa.length, entrada: e};
+}
+const textoEntrada = (pv, w) => pv + ' entrou em ' + MES[w.entrada - 1] + ' de 2025: ' + (w.sem25
+  ? 'neste período não há base de comparação em 2025 para ele.'
+  : 'a comparação dele usa só os meses a partir de ' + MES[w.entrada - 1] + ', nos dois anos (' + faixa(w.usa) + ').');
+
 const valorCom = (tab, ano, pv, mes) => {
   const v = tab && tab[ano] && tab[ano][pv] ? tab[ano][pv][mes] : null;
   return v == null || !(Number(v) > 0) ? null : Number(v);
@@ -78,13 +94,15 @@ const pvsCom = (d, p) => {
   return [...todos].filter((pv) => (p.empresa === 'todas' || !p.empresa || EMPRESA_PV(pv) === p.empresa) && (!p.pv || pv === p.pv));
 };
 
-function calcMeses(l25, l26, p, d) {
+function calcMeses(l25, l26, p, d, foco) {
   const emp = p.empresa || 'todas', pv = p.pv || '';
   const F = ['novos','r_novos','upg','r_upg','timipro','r_timipro','dwg','r_dwg','canc','r_canc','falta','r_falta','tt'];
   const acc = new Map();
+  const entrada = foco ? ENTRADA_2025[foco] : null;
   for (const r of [...(l25 || []), ...(l26 || [])]) {
     if (emp !== 'todas' && r.empresa !== emp) continue;
     if (pv && r.pv !== pv) continue;
+    if (entrada && r.ano === 2025 && r.mes < entrada) continue;   // meses de 2025 antes da entrada não são dele
     const k = r.ano + '-' + r.mes;
     if (!acc.has(k)) acc.set(k, Object.assign({ano: r.ano, mes: r.mes}, Object.fromEntries(F.map((f) => [f, 0]))));
     const a = acc.get(k);
@@ -105,19 +123,27 @@ function calcMeses(l25, l26, p, d) {
   });
 }
 
-function calcComissao(d, p, per) {
-  const linhas = [];
-  for (const pv of pvsCom(d, p)) {
-    const ms = per.usa.filter((m) => (per.tem26 ? valorCom(d.comissao, '2026', pv, String(m)) != null : true));
-    if (!ms.length) continue;
+function calcComissao(d, p, per, foco) {
+  const linhaPv = (pv, w) => {
+    const ms = w.usa.filter((m) => (per.tem26 ? valorCom(d.comissao, '2026', pv, String(m)) != null : true));
+    if (!ms.length) return null;
     const soma = (tab, ano) => { let t = null; for (const m of ms) { const v = valorCom(tab, ano, pv, String(m)); if (v != null) t = (t || 0) + v; } return t; };
-    const v26 = per.tem26 ? soma(d.comissao, '2026') : null, v25 = soma(d.comissao, '2025'), meta = per.tem26 ? soma(d.meta, '2026') : null;
-    if (v26 == null && v25 == null) continue;
-    linhas.push({pv, v26, v25, meta});
+    const v26 = per.tem26 ? soma(d.comissao, '2026') : null, v25 = w.sem25 ? null : soma(d.comissao, '2025'), meta = per.tem26 ? soma(d.meta, '2026') : null;
+    if (v26 == null && v25 == null) return null;
+    return {pv, v26, v25, meta, janela: w};
+  };
+  const linhas = [], cheias = [];
+  for (const pv of pvsCom(d, p)) {
+    const r = linhaPv(pv, janelaPv(pv, per.usa));               // linha do promotor: janela dele
+    if (r) linhas.push(r);
+    const c = linhaPv(pv, {usa: per.usa, sem25: false});        // total da empresa: todos os meses
+    if (c) cheias.push(c);
   }
   const pos = (pv) => { const i = ORDEM_PV.indexOf(pv); return i < 0 ? 99 : i; };
   linhas.sort((a, b) => pos(a.pv) - pos(b.pv));
-  const tot = (f) => linhas.reduce((t, r) => (r[f] == null ? t : (t || 0) + r[f]), null);
+  // Visão de um promotor só: o total é a linha dele. Visão geral: total da empresa com todos os meses.
+  const base = foco ? linhas : cheias;
+  const tot = (f) => base.reduce((t, r) => (r[f] == null ? t : (t || 0) + r[f]), null);
   const total = {pv: 'Total geral', v26: tot('v26'), v25: tot('v25'), meta: tot('meta')};
   for (const r of [...linhas, total]) {
     r.delta = r.v26 != null && r.v25 ? Math.round((r.v26 - r.v25) / Math.abs(r.v25) * 1000) / 10 : null;
@@ -138,6 +164,7 @@ function calcPeriodo(meses, per) {
   const nomes = [['entrada_r','Entrada bruta (R$)'],['saida_r','Saída bruta (R$)'],['saldo_r','Saldo líquido (R$)'],['saldo','Saldo de contratos'],['novos','Clientes novos'],['r_novos','R$ novos'],['upg','Upgrades'],['r_upg','R$ upgrades (diferença)'],['timipro','TIMIPRO'],['r_timipro','R$ TIMIPRO'],['dwg','Downgrades'],['r_dwg','R$ downgrades (diferença)'],['canc','Cancelamentos'],['r_canc','R$ cancelamentos'],['falta','Falta de pagamento'],['r_falta','R$ falta de pagamento'],['tt','Clientes ativos (fim do período)'],['churn','Churn médio mensal (%)']];
   const val = (ano, f) => {
     if (ano === 2026 && !per.tem26) return null;
+    if (ano === 2025 && per.sem25) return null;
     const rows = meses.filter((r) => r.ano === ano && per.usa.includes(r.mes));
     if (!rows.length) return null;
     const soma = (c) => rows.reduce((s, r) => s + (Number(r[c]) || 0), 0);
@@ -161,9 +188,13 @@ function calcPromotores(l25, l26, p, per) {
   const emp = p.empresa || 'todas', so = p.pv || '';
   const F = ['novos','r_novos','upg','r_upg','timipro','r_timipro','dwg','r_dwg','canc','r_canc','falta','r_falta'];
   const por = new Map();
+  const janelas = new Map();
+  const janela = (pv) => { if (!janelas.has(pv)) janelas.set(pv, janelaPv(pv, per.usa)); return janelas.get(pv); };
   for (const [ano, linhas] of [[2026, l26], [2025, l25]]) {
     for (const r of linhas || []) {
-      if (!per.usa.includes(r.mes)) continue;
+      const w = janela(r.pv);
+      if (!w.usa.includes(r.mes)) continue;
+      if (ano === 2025 && w.sem25) continue;
       if (ano === 2026 && !per.tem26) continue;
       if (emp !== 'todas' && r.empresa !== emp) continue;
       if (so && r.pv !== so) continue;
@@ -186,6 +217,7 @@ function calcPromotores(l25, l26, p, per) {
       for (const f of ['r_novos','r_upg','r_timipro','r_dwg','r_canc','r_falta']) o[f + s] = Math.round(o[f + s]);
       delete o['ttm' + s]; delete o['chs' + s]; delete o['chn' + s];
     }
+    o.janela = janela(o.pv);
     return o;
   });
   const pos = (pv) => { const i = ORDEM_PV.indexOf(pv); return i < 0 ? 99 : i; };
@@ -273,7 +305,12 @@ function desenhar() {
   if (!dados) return;
   const l25 = dados.s2025 || [], l26 = dados.s2026 || [];
   const per = periodoDe(params, l26);
-  const meses = calcMeses(l25, l26, params, dados);
+  const parcial = per.tem26 && per.usa.length !== per.ms.length;
+  // visão de um promotor só (filtro ou login dele): aplica a janela de comparação dele
+  const foco = (modo.papel === 'promotor' ? modo.pv : params.pv) || '';
+  const jf = janelaPv(foco, per.usa);
+  if (jf.entrada) Object.assign(per, {usa: jf.usa, sem25: jf.sem25, entrada: jf.entrada});
+  const meses = calcMeses(l25, l26, params, dados, jf.entrada ? foco : '');
   const periodo = calcPeriodo(meses, per);
   const promotores = calcPromotores(l25, l26, params, per);
   const linha = (m) => periodo.find((r) => r.metrica === m);
@@ -286,13 +323,18 @@ function desenhar() {
   $('#sel-emp').value = params.empresa || 'todas';
   $('#sel-pv').value = params.pv || '';
   $('#sel-met').value = params.metrica || 'saldo_r';
-  $('#aviso-parcial').hidden = !per.tem26 || per.usa.length === per.ms.length;
+  $('#aviso-parcial').hidden = !parcial || !!jf.entrada;
   $('#aviso-sem26').hidden = per.tem26;
-  $('#aviso-2025').hidden = !per.usa.some((m) => m <= 6);
+  $('#aviso-2025').hidden = !per.usa.some((m) => m <= 6) || !!jf.entrada;
+  const ae = $('#aviso-entrada');
+  if (ae) { ae.hidden = !jf.entrada || (!jf.sem25 && !jf.restrito); if (!ae.hidden) ae.textContent = textoEntrada(foco, jf); }
+  // nas tabelas da visão geral: avisa quando a linha de algum promotor usa outra janela
+  const notas = promotores.filter((r) => r.janela && r.janela.entrada && (r.janela.sem25 || r.janela.restrito)).map((r) => textoEntrada(r.pv, r.janela));
+  $$('.nota-entrada').forEach((el) => { el.hidden = !!jf.entrada || !notas.length; el.textContent = notas.join(' '); });
 
   // resumo
   const T = {
-    'per-label': per.v === 'ano' ? 'jan–' + ABR[per.usa[per.usa.length - 1] - 1].toLowerCase() + ' (acumulado)' : per.v === 'tri' ? Math.ceil(per.ms[0] / 3) + 'º trimestre' : faixa(per.ms),
+    'per-label': per.v === 'ano' ? (per.usa.length > 1 ? ABR[per.usa[0] - 1].toLowerCase() + '–' + ABR[per.usa[per.usa.length - 1] - 1].toLowerCase() : faixa(per.usa)) + ' (acumulado)' : per.v === 'tri' ? Math.ceil(per.ms[0] / 3) + 'º trimestre' : faixa(per.ms),
     'per-meses': faixa(per.usa),
     't-saldo': fmt('saldo_r', linha('saldo_r').v2026), 't-saldo-d': fmtD('saldo_r', linha('saldo_r').delta),
     't-novos': fmt('novos', linha('novos').v2026), 't-novos-d': fmtD('novos', linha('novos').delta),
@@ -360,8 +402,10 @@ function desenharMensal(meses, per) {
     n++;
   }
   if (!n) { const td = tb.insertRow().insertCell(); td.colSpan = 7; td.textContent = 'Sem dados para estes filtros.'; return; }
-  // acumulado nos meses que 2026 já tem, nos dois anos (mesma base de comparação do resto do painel)
-  const base = per.pres.length ? per.pres : [1,2,3,4,5,6,7,8,9,10,11,12];
+  // acumulado nos meses que 2026 já tem, nos dois anos (mesma base de comparação do resto do painel);
+  // promotor que entrou em 2025: só a partir do mês de entrada
+  let base = per.pres.length ? per.pres : [1,2,3,4,5,6,7,8,9,10,11,12];
+  if (per.entrada && base.some((m) => m >= per.entrada)) base = base.filter((m) => m >= per.entrada);
   const soma = (ano) => {
     const rs = meses.filter((r) => r.ano === ano && base.includes(r.mes));
     if (!rs.length) return null;
@@ -377,7 +421,8 @@ function desenharComissao(per) {
   const temCom = dados.comissao && Object.keys(dados.comissao).length;
   $('#sec-comissao').hidden = !temCom;
   if (!temCom) return;
-  const c = calcComissao(dados, params, per), t = c.total;
+  const foco = (modo.papel === 'promotor' ? modo.pv : params.pv) || '';
+  const c = calcComissao(dados, params, per, foco), t = c.total;
   const pct = (v) => (v == null ? '—' : nf1.format(v) + '%');
   const V = {v26: fmt('comissao', t.v26), v25: fmt('comissao', t.v25), meta: fmt('comissao', t.meta), pct: pct(t.pct),
     'pct-txt': t.pct == null ? 'Sem meta para comparar' : (t.pct >= 100 ? 'Meta batida' : 'Faltam ' + fmt('comissao', t.meta - t.v26) + ' para a meta')};
@@ -406,7 +451,8 @@ function desenharComissao(per) {
   const tm = $('#t-comissao-mes'); tm.replaceChildren();
   const pv = modo.pv;
   for (let m = 1; m <= 12; m++) {
-    const v26 = valorCom(dados.comissao, '2026', pv, String(m)), v25 = valorCom(dados.comissao, '2025', pv, String(m)), meta = valorCom(dados.meta, '2026', pv, String(m));
+    const antes = ENTRADA_2025[pv] && m < ENTRADA_2025[pv];   // 2025 antes da entrada do promotor: sem base
+    const v26 = valorCom(dados.comissao, '2026', pv, String(m)), v25 = antes ? null : valorCom(dados.comissao, '2025', pv, String(m)), meta = valorCom(dados.meta, '2026', pv, String(m));
     if (v26 == null && v25 == null) continue;
     const r = {v26, v25, meta, delta: v26 != null && v25 ? Math.round((v26 - v25) / v25 * 1000) / 10 : null, pct: v26 != null && meta ? v26 / meta * 100 : null};
     linha(tm, MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1), r, false);
